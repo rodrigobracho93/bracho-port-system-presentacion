@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>B-Port System · Presentación de Tesis</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #071321; color: #F4F8FC; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; }
+    header {
+      display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+      padding: .65rem 1rem; background: #10243A; border-bottom: 1px solid rgba(64, 224, 208, .35);
+    }
+    header h1 { margin: 0; font-size: 1rem; font-weight: 650; letter-spacing: .2px; }
+    header .spacer { flex: 1; }
+    header a, header button {
+      appearance: none; border: 1px solid rgba(64, 224, 208, .5); background: transparent;
+      color: #40E0D0; padding: .45rem .8rem; border-radius: .45rem; font: inherit;
+      font-size: .85rem; cursor: pointer; text-decoration: none; white-space: nowrap;
+    }
+    header a:hover, header button:hover { background: rgba(64, 224, 208, .12); }
+    header button.primary { background: #40E0D0; color: #071321; border-color: #40E0D0; font-weight: 700; }
+    header button.primary:hover { background: #6CEBE0; }
+    #viewer { flex: 1; min-height: 0; background: #1b1b1b; }
+    #pdf { width: 100%; height: 100%; border: 0; display: block; }
+    footer { padding: .35rem 1rem; font-size: .72rem; color: #B9C8D8; background: #071321; }
+    @media (max-width: 640px) {
+      header h1 { font-size: .9rem; }
+      header a, header button { font-size: .78rem; padding: .4rem .6rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>B-Port System · Presentación de Tesis</h1>
+    <span class="spacer"></span>
+    <a href="presentacion.pdf" target="_blank" rel="noopener">Abrir PDF</a>
+    <a href="presentacion.pdf" download>Descargar</a>
+    <button id="fs" class="primary" type="button">Pantalla completa</button>
+  </header>
+
+  <div id="viewer">
+    <iframe id="pdf" src="presentacion.pdf#view=FitH" title="Presentación de Tesis" allow="fullscreen"></iframe>
+  </div>
+
+  <footer>Usá los controles del visor o las flechas del teclado para avanzar. El botón “Pantalla completa” amplía la presentación.</footer>
+
+  <script>
+    const btn = document.getElementById('fs');
+    const viewer = document.getElementById('viewer');
+    const pdf = document.getElementById('pdf');
+
+    async function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          await viewer.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (err) {
+        // Si el navegador bloquea la pantalla completa del iframe,
+        // abrimos el PDF en una pestaña nueva.
+        window.open('presentacion.pdf', '_blank', 'noopener');
+      }
+    }
+
+    btn.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', () => {
+      btn.textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
+    });
+  </script>
+</body>
+</html>
