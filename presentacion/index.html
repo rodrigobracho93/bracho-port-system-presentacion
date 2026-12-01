@@ -7,69 +7,299 @@
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; background: #071321; color: #F4F8FC; }
-    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; }
-    header {
-      display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
-      padding: .65rem 1rem; background: #10243A; border-bottom: 1px solid rgba(64, 224, 208, .35);
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex; flex-direction: column; overflow: hidden;
+      background: #071321; color: #F4F8FC;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
-    header h1 { margin: 0; font-size: 1rem; font-weight: 650; letter-spacing: .2px; }
-    header .spacer { flex: 1; }
-    header a, header button {
-      appearance: none; border: 1px solid rgba(64, 224, 208, .5); background: transparent;
-      color: #40E0D0; padding: .45rem .8rem; border-radius: .45rem; font: inherit;
-      font-size: .85rem; cursor: pointer; text-decoration: none; white-space: nowrap;
+
+    #top {
+      display: flex; align-items: center; gap: .9rem; flex-wrap: wrap;
+      padding: .55rem 1rem; background: #10243A;
+      border-bottom: 1px solid rgba(64, 224, 208, .35);
+      transition: opacity .25s ease; z-index: 3;
     }
-    header a:hover, header button:hover { background: rgba(64, 224, 208, .12); }
-    header button.primary { background: #40E0D0; color: #071321; border-color: #40E0D0; font-weight: 700; }
-    header button.primary:hover { background: #6CEBE0; }
-    #viewer { flex: 1; min-height: 0; background: #1b1b1b; }
-    #pdf { width: 100%; height: 100%; border: 0; display: block; }
-    footer { padding: .35rem 1rem; font-size: .72rem; color: #B9C8D8; background: #071321; }
+    #top h1 { margin: 0; font-size: .98rem; font-weight: 650; letter-spacing: .2px; }
+    #top .spacer { flex: 1; }
+    #hint { font-size: .72rem; color: #B9C8D8; }
+    #top a {
+      color: #40E0D0; text-decoration: none; font-size: .8rem;
+      border: 1px solid rgba(64, 224, 208, .5); border-radius: .4rem;
+      padding: .35rem .65rem; white-space: nowrap;
+    }
+    #top a:hover { background: rgba(64, 224, 208, .12); }
+
+    #stage {
+      flex: 1; min-height: 0; position: relative;
+      display: grid; place-items: center;
+      padding: 1rem 1rem 4.4rem;
+      background: #071321;
+    }
+    #page-wrap {
+      position: relative; display: block;
+      max-width: 100%; max-height: 100%;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, .45);
+    }
+    #canvas {
+      display: block; max-width: 100%; max-height: 100%;
+      background: #fff; cursor: pointer;
+    }
+    #links { position: absolute; inset: 0; }
+    .link-hotspot {
+      position: absolute; display: block; border-radius: 3px;
+      background: transparent; cursor: pointer;
+      transition: background .15s ease;
+    }
+    .link-hotspot:hover { background: rgba(64, 224, 208, .18); }
+
+    #loading {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      background: #071321; color: #B9C8D8; font-size: .95rem;
+      text-align: center; padding: 1rem; z-index: 2;
+    }
+
+    #controls {
+      position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%);
+      display: flex; align-items: center; gap: .35rem;
+      padding: .35rem .5rem; border-radius: 999px;
+      background: rgba(16, 36, 58, .94);
+      border: 1px solid rgba(64, 224, 208, .35);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+      backdrop-filter: blur(8px);
+      transition: opacity .25s ease; z-index: 4;
+    }
+    #controls button {
+      appearance: none; border: 0; background: transparent; color: #40E0D0;
+      font: inherit; font-size: 1.15rem; line-height: 1; cursor: pointer;
+      padding: .35rem .7rem; border-radius: 999px;
+    }
+    #controls button:hover { background: rgba(64, 224, 208, .14); }
+    #page { min-width: 4.4rem; text-align: center; font-size: .82rem; color: #B9C8D8; }
+    .sep { width: 1px; height: 1.3rem; background: rgba(185, 200, 216, .25); margin: 0 .15rem; }
+
+    body.idle #top, body.idle #controls { opacity: 0; pointer-events: none; }
+
     @media (max-width: 640px) {
-      header h1 { font-size: .9rem; }
-      header a, header button { font-size: .78rem; padding: .4rem .6rem; }
+      #top h1 { font-size: .88rem; }
+      #hint { display: none; }
+      #top a { font-size: .74rem; padding: .3rem .55rem; }
     }
   </style>
 </head>
 <body>
-  <header>
+  <header id="top">
     <h1>B-Port System · Presentación de Tesis</h1>
     <span class="spacer"></span>
-    <a href="presentacion.pdf" target="_blank" rel="noopener">Abrir PDF</a>
-    <a href="presentacion.pdf" download>Descargar</a>
-    <button id="fs" class="primary" type="button">Pantalla completa</button>
+    <span id="hint">Usá ← → o los botones</span>
+    <a href="presentacion.pdf" download>Descargar PDF</a>
   </header>
 
-  <div id="viewer">
-    <iframe id="pdf" src="presentacion.pdf#view=FitH" title="Presentación de Tesis" allow="fullscreen"></iframe>
-  </div>
+  <main id="stage">
+    <div id="page-wrap">
+      <canvas id="canvas" aria-label="Diapositiva de la presentación"></canvas>
+      <div id="links"></div>
+    </div>
+    <div id="loading">Cargando presentación…</div>
+  </main>
 
-  <footer>Usá los controles del visor o las flechas del teclado para avanzar. El botón “Pantalla completa” amplía la presentación.</footer>
+  <nav id="controls" aria-label="Controles de la presentación">
+    <button id="prev" type="button" title="Anterior" aria-label="Anterior">‹</button>
+    <span id="page">1 / 1</span>
+    <button id="next" type="button" title="Siguiente" aria-label="Siguiente">›</button>
+    <span class="sep"></span>
+    <button id="fs" type="button" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+  </nav>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
-    const btn = document.getElementById('fs');
-    const viewer = document.getElementById('viewer');
-    const pdf = document.getElementById('pdf');
+    (function () {
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+      const pageWrap = document.getElementById('page-wrap');
+      const linksEl = document.getElementById('links');
+      const pageLabel = document.getElementById('page');
+      const loading = document.getElementById('loading');
+      const stage = document.getElementById('stage');
 
-    async function toggleFullscreen() {
-      try {
-        if (!document.fullscreenElement) {
-          await viewer.requestFullscreen();
-        } else {
-          await document.exitFullscreen();
-        }
-      } catch (err) {
-        // Si el navegador bloquea la pantalla completa del iframe,
-        // abrimos el PDF en una pestaña nueva.
-        window.open('presentacion.pdf', '_blank', 'noopener');
+      let pdfDoc = null;
+      let pageNum = 1;
+      let rendering = false;
+      let pendingPage = null;
+
+      if (!window.pdfjsLib) {
+        loading.textContent = 'No se pudo cargar el visor. Usá el enlace “Descargar PDF”.';
+        return;
       }
-    }
 
-    btn.addEventListener('click', toggleFullscreen);
-    document.addEventListener('fullscreenchange', () => {
-      btn.textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
-    });
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+      async function renderLinks(page, viewport, dpr) {
+        linksEl.innerHTML = '';
+        let annotations = [];
+        try {
+          annotations = await page.getAnnotations({ intent: 'display' });
+        } catch (err) {
+          return;
+        }
+
+        for (const a of annotations) {
+          if (a.subtype !== 'Link' || !a.rect) continue;
+          const r = viewport.convertToViewportRectangle(a.rect);
+          const left = Math.min(r[0], r[2]) / dpr;
+          const top = Math.min(r[1], r[3]) / dpr;
+          const width = Math.abs(r[2] - r[0]) / dpr;
+          const height = Math.abs(r[3] - r[1]) / dpr;
+          if (width < 2 || height < 2) continue;
+
+          const link = document.createElement('a');
+          link.className = 'link-hotspot';
+          link.style.left = left + 'px';
+          link.style.top = top + 'px';
+          link.style.width = width + 'px';
+          link.style.height = height + 'px';
+          link.title = a.url ? a.url : 'Ir a la diapositiva';
+
+          if (a.url) {
+            link.href = a.url;
+            link.target = '_blank';
+            link.rel = 'noopener';
+          } else {
+            link.href = '#';
+            link.addEventListener('click', async function (ev) {
+              ev.preventDefault();
+              ev.stopPropagation();
+              try {
+                let dest = a.dest;
+                if (typeof dest === 'string') dest = await pdfDoc.getDestination(dest);
+                if (Array.isArray(dest) && dest[0]) {
+                  const idx = await pdfDoc.getPageIndex(dest[0]);
+                  renderPage(idx + 1);
+                }
+              } catch (err) {
+                console.error(err);
+              }
+            });
+          }
+
+          linksEl.appendChild(link);
+        }
+      }
+
+      async function renderPage(n) {
+        if (!pdfDoc) return;
+        if (rendering) { pendingPage = n; return; }
+        rendering = true;
+        try {
+          const page = await pdfDoc.getPage(n);
+          const base = page.getViewport({ scale: 1 });
+          const padding = 32;
+          const availW = Math.max(120, stage.clientWidth - padding);
+          const availH = Math.max(120, stage.clientHeight - padding);
+          const scale = Math.min(availW / base.width, availH / base.height);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const viewport = page.getViewport({ scale: scale * dpr });
+
+          canvas.width = Math.floor(viewport.width);
+          canvas.height = Math.floor(viewport.height);
+          canvas.style.width = Math.floor(viewport.width / dpr) + 'px';
+          canvas.style.height = Math.floor(viewport.height / dpr) + 'px';
+          pageWrap.style.width = canvas.style.width;
+          pageWrap.style.height = canvas.style.height;
+
+          await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+          await renderLinks(page, viewport, dpr);
+
+          pageNum = n;
+          pageLabel.textContent = n + ' / ' + pdfDoc.numPages;
+        } catch (err) {
+          console.error(err);
+          loading.style.display = 'grid';
+          loading.textContent = 'No se pudo mostrar la diapositiva. Usá “Descargar PDF”.';
+        } finally {
+          rendering = false;
+          if (pendingPage !== null) {
+            const p = pendingPage;
+            pendingPage = null;
+            renderPage(p);
+          }
+        }
+      }
+
+      function go(delta) {
+        if (!pdfDoc) return;
+        const target = Math.min(Math.max(1, pageNum + delta), pdfDoc.numPages);
+        if (target !== pageNum) renderPage(target);
+      }
+
+      async function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (err) {
+          window.open('presentacion.pdf', '_blank', 'noopener');
+        }
+      }
+
+      document.getElementById('prev').addEventListener('click', function () { go(-1); });
+      document.getElementById('next').addEventListener('click', function () { go(1); });
+      document.getElementById('fs').addEventListener('click', toggleFullscreen);
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault(); go(1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault(); go(-1);
+        } else if (e.key === 'Home') {
+          e.preventDefault(); renderPage(1);
+        } else if (e.key === 'End' && pdfDoc) {
+          e.preventDefault(); renderPage(pdfDoc.numPages);
+        }
+      });
+
+      canvas.addEventListener('click', function (e) {
+        const rect = canvas.getBoundingClientRect();
+        go((e.clientX - rect.left) < rect.width / 2 ? -1 : 1);
+      });
+
+      let resizeTimer = null;
+      window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () { renderPage(pageNum); }, 140);
+      });
+
+      document.addEventListener('fullscreenchange', function () {
+        document.getElementById('fs').textContent = document.fullscreenElement ? '⤢' : '⛶';
+        setTimeout(function () { renderPage(pageNum); }, 140);
+      });
+
+      let idleTimer = null;
+      function wake() {
+        document.body.classList.remove('idle');
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(function () { document.body.classList.add('idle'); }, 3200);
+      }
+      ['mousemove', 'mousedown', 'touchstart', 'keydown'].forEach(function (ev) {
+        document.addEventListener(ev, wake, { passive: true });
+      });
+      wake();
+
+      pdfjsLib.getDocument('presentacion.pdf').promise
+        .then(function (doc) {
+          pdfDoc = doc;
+          pageLabel.textContent = '1 / ' + doc.numPages;
+          loading.style.display = 'none';
+          return renderPage(1);
+        })
+        .catch(function (err) {
+          console.error(err);
+          loading.textContent = 'No se pudo cargar la presentación. Usá el enlace “Descargar PDF”.';
+        });
+    })();
   </script>
 </body>
 </html>
