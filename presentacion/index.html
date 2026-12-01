@@ -238,6 +238,7 @@
             return m[1] + ' / ' + m[2];
           }
         } catch (err) {}
+        if (frameTotal && n > frameTotal) return '—';
         return n + ' / ' + (frameTotal || pdfDoc.numPages);
       }
 
