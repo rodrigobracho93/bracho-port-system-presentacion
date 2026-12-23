@@ -92,7 +92,7 @@
     <h1>B-Port System · Presentación de Tesis</h1>
     <span class="spacer"></span>
     <span id="hint">Usá ← → o los botones</span>
-    <a href="presentacion.pdf?v=20261217c" download>Descargar PDF</a>
+    <a href="presentacion.pdf?v=20261223a" download>Descargar PDF</a>
   </header>
 
   <main id="stage">
@@ -256,7 +256,7 @@
             await document.exitFullscreen();
           }
         } catch (err) {
-          window.open('presentacion.pdf?v=20261217c', '_blank', 'noopener');
+          window.open('presentacion.pdf?v=20261223a', '_blank', 'noopener');
         }
       }
 
@@ -303,7 +303,7 @@
       });
       wake();
 
-      pdfjsLib.getDocument('presentacion.pdf?v=20261217c').promise
+      pdfjsLib.getDocument('presentacion.pdf?v=20261223a').promise
         .then(async function (doc) {
           pdfDoc = doc;
           try {
